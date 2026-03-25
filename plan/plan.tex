@@ -1,0 +1,108 @@
+\documentclass[12pt]{article}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{hyperref}
+
+\setstretch{1.15}
+
+\title{\textbf{Arcade-Core: Project Report}}
+\author{Karmanya Gupta \\ Om Prakash Behera}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{External Libraries Used}
+\begin{itemize}[noitemsep]
+    \item \textbf{NumPy:} Used for efficient board representation and matrix operations in games.
+    \item \textbf{Pygame:} Used to build the graphical user interface including menu, rendering, and event handling.
+    \item \textbf{hashlib / sha256sum (Bash):} Used for secure password hashing in authentication.
+    \item \textbf{Matplotlib (planned):} Intended for leaderboard visualization and analysis.
+\end{itemize}
+
+\section{Features Implemented}
+\begin{itemize}[noitemsep]
+    \item Multi-user authentication system with secure password storage
+    \item Modular game engine supporting multiple board games
+    \item Implementation of TicTacToe, Othello, and Connect Four
+    \item Interactive graphical interface using Pygame
+    \item Persistent storage using TSV and CSV files
+    \item Leaderboard generation using shell scripting
+\end{itemize}
+
+\section{Code Logic Explanation}
+
+\subsection{Generic Game Class}
+The base class \texttt{Game} defines a reusable structure for all games. It initializes the board using NumPy and manages player turns and game state. Abstract methods such as \texttt{check\_winner()}, \texttt{check\_draw()}, \texttt{make\_move()}, and \texttt{is\_valid\_move()} enforce a common interface for all derived games.
+
+\subsection{Game Implementations}
+Each game (TicTacToe, Othello, Connect Four) inherits from the base class and implements its own rules:
+\begin{itemize}[noitemsep]
+    \item \textbf{TicTacToe:} Simple 3x3 grid with row/column/diagonal checks
+    \item \textbf{Connect Four:} Gravity-based placement and alignment detection
+    \item \textbf{Othello:} Disk flipping logic based on valid moves
+    \item Other games yet to be added.
+\end{itemize}
+
+\subsection{Authentication System}
+The authentication system is implemented in Bash. User credentials are stored in \texttt{users.tsv}. Passwords are hashed using SHA-256 before storage. During login, entered passwords are hashed and compared against stored values.
+
+\subsection{Leaderboard System}
+Game results are stored in \texttt{history.csv}. The leaderboard script processes this data to compute rankings based on wins and performance metrics.
+
+\section{Hurdles Faced}
+\begin{itemize}[noitemsep]
+    \item Integrating Bash and Python workflows
+    \item Designing a generic game engine that works for different games
+    \item Handling real-time UI events using Pygame
+    \item Managing consistent game state across modules
+\end{itemize}
+
+\section{How Challenges Were Overcome}
+\begin{itemize}[noitemsep]
+    \item Clear separation between authentication and game logic
+    \item Use of object-oriented design for flexibility
+    \item Centralized renderer for handling UI updates
+    \item Incremental testing of each module
+\end{itemize}
+
+\section{Future Improvements (10 More Hours)}
+\begin{itemize}[noitemsep]
+    \item Add AI opponents for all games
+    \item Improve UI with animations and better design
+    \item Replace CSV/TSV with a database (SQLite)
+    \item Add online multiplayer support
+\end{itemize}
+
+\section{Bibliography}
+\begin{itemize}[noitemsep]
+    \item NumPy Documentation: \url{https://numpy.org/doc/}
+    \item Pygame Documentation: \url{https://www.pygame.org/docs/}
+    \item Python Documentation: \url{https://docs.python.org/3/}
+    \item SHA-256 Reference: \url{https://en.wikipedia.org/wiki/SHA-2}
+\end{itemize}
+
+\section{Makefile}
+The following Makefile is used to compile the LaTeX report:
+
+\begin{verbatim}
+LATEX = pdflatex
+MAIN = report
+
+all: $(MAIN).pdf
+
+$(MAIN).pdf: $(MAIN).tex
+	$(LATEX) $(MAIN).tex
+	$(LATEX) $(MAIN).tex
+
+clean:
+	rm -f *.aux *.log *.out *.toc
+
+distclean: clean
+	rm -f $(MAIN).pdf
+\end{verbatim}
+
+\end{document}
