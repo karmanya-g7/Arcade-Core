@@ -1,5 +1,3 @@
-import re
-
 from ui.menu import Menu
 from ui.renderer import Renderer
 import sys
