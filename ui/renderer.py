@@ -32,7 +32,13 @@ class Renderer:
                     "type": "KEY",
                     "key": event.key
                 })
-
+                
+            elif event.type == pygame.MOUSEMOTION:
+                x, y = pygame.mouse.get_pos()
+                events_list.append({
+                    "type": "MOVE",
+                    "pos": (x, y)
+                })
         return events_list
 
     def draw(self, game):

@@ -41,6 +41,7 @@ class Game:
         
         if self.check_winner():
             self.game_over = True
+            self.winner = self.current   # store winner
             return f"{self.current} wins!"
         elif self.check_draw():
             self.game_over = True
