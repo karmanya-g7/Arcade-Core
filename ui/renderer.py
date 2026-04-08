@@ -42,7 +42,7 @@ class Renderer:
         return events_list
 
     def draw(self, game):
-        self.screen.fill((30, 30, 30))
+        self.screen.fill((18, 18, 18))
 
         game.draw(self.screen)
 

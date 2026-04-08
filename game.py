@@ -1,6 +1,7 @@
 from ui.menu import Menu
 from ui.renderer import Renderer
 from games.tictactoe import TicTacToe
+from games.connect4 import Connect4
 import sys
 
 player1 = sys.argv[1]
@@ -47,5 +48,38 @@ if choice == 0:  # Tic Tac Toe
                     game.hover_pos = (row, col)
                 else:
                     game.hover_pos = None
+
+        renderer.draw(game)
+elif choice == 2:
+    game = Connect4(player1, player2)
+    renderer = Renderer()
+
+    while True:
+        events = renderer.get_events()
+
+        WIDTH, HEIGHT = 800, 800
+        CELL_SIZE = 80
+        OFFSET_X = (WIDTH - game.columns * CELL_SIZE) // 2
+
+        for event in events:
+            if event["type"] == "QUIT":
+                renderer.quit()
+
+            elif event["type"] == "CLICK":
+                x, y = event["pos"]
+                col = (x - OFFSET_X) // CELL_SIZE
+
+                if 0 <= col < game.columns:
+                    result = game.play_turn(col)
+                    print(result)
+
+            elif event["type"] == "MOVE":
+                x, _ = event["pos"]
+                col = (x - OFFSET_X) // CELL_SIZE
+
+                if 0 <= col < game.columns:
+                    game.hover_col = col
+                else:
+                    game.hover_col = None
 
         renderer.draw(game)
