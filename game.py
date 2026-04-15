@@ -2,6 +2,7 @@ from ui.menu import Menu
 from ui.renderer import Renderer
 from games.tictactoe import TicTacToe
 from games.connect4 import Connect4
+from games.othello import Othello
 import sys
 
 player1 = sys.argv[1]
@@ -81,5 +82,47 @@ elif choice == "Connect Four":
                     game.hover_col = col
                 else:
                     game.hover_col = None
+
+        renderer.draw(game)
+
+elif choice == "Othello":
+    game = Othello(player1, player2)
+    renderer = Renderer()
+
+    CELL_SIZE = 80
+    OFFSET_X = (800 - 8*CELL_SIZE)//2
+    OFFSET_Y = (800 - 8*CELL_SIZE)//2
+
+    while True:
+        events = renderer.get_events()
+
+        for event in events:
+            if event["type"] == "QUIT":
+                renderer.quit()
+
+            elif event["type"] == "MOVE":
+                x, y = event["pos"]
+
+                col = (x - OFFSET_X) // CELL_SIZE
+                row = (y - OFFSET_Y) // CELL_SIZE
+
+                if 0 <= row < 8 and 0 <= col < 8:
+                    if not game.game_over:
+                        game.hover_pos = (row, col)
+                    else:
+                        game.hover_pos = None
+                else:
+                    game.hover_pos = None
+
+                
+
+            elif event["type"] == "CLICK":
+                x, y = event["pos"]
+
+                col = (x - OFFSET_X)//CELL_SIZE
+                row = (y - OFFSET_Y)//CELL_SIZE
+
+                if 0 <= row < 8 and 0 <= col < 8:
+                    print(game.play_turn((row, col)))
 
         renderer.draw(game)
