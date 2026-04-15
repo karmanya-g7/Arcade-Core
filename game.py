@@ -12,7 +12,7 @@ menu.draw()
 choice = menu.get_choice()
 
 
-if choice == 0:  # Tic Tac Toe
+if choice == "Tic Tac Toe":  # Tic Tac Toe
     game = TicTacToe(player1, player2)
     renderer = Renderer()
 
@@ -50,7 +50,7 @@ if choice == 0:  # Tic Tac Toe
                     game.hover_pos = None
 
         renderer.draw(game)
-elif choice == 2:
+elif choice == "Connect Four":
     game = Connect4(player1, player2)
     renderer = Renderer()
 
