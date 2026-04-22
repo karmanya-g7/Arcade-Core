@@ -22,6 +22,10 @@ class Othello(Game):
         self.update_valid_moves()
         self.hover_pos = None
 
+        self.cell_size = 80
+        self.offset_x = (800 - 8 * self.cell_size) // 2
+        self.offset_y = (800 - 8 * self.cell_size) // 2
+
     # 8 directions
     directions = [
         (-1,0),(1,0),(0,-1),(0,1),
@@ -218,3 +222,24 @@ class Othello(Game):
                 pygame.draw.circle(preview, color, (CELL//2, CELL//2), 30)
 
                 screen.blit(preview, (rect.x, rect.y))
+                
+    def handle_event(self, event):
+        if event["type"] == "MOVE":
+            x, y = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+            row = (y - self.offset_y) // self.cell_size
+
+            if 0 <= row < 8 and 0 <= col < 8 and not self.game_over:
+                self.hover_pos = (row, col)
+            else:
+                self.hover_pos = None
+
+        elif event["type"] == "CLICK":
+            x, y = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+            row = (y - self.offset_y) // self.cell_size
+
+            if 0 <= row < 8 and 0 <= col < 8:
+                print(self.play_turn((row, col)))

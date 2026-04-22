@@ -8,6 +8,9 @@ class TicTacToe(Game):
         super().__init__(p1, p2, 10, 10)
         self.hover_pos = None
         self.winning_cells = []
+        self.cell_size = 60
+        self.offset_x = 100
+        self.offset_y = 100
 
     def is_valid_move(self, move):
         r, c = move
@@ -142,3 +145,24 @@ class TicTacToe(Game):
         text_surface = font.render(text, True, (255,255,0))
         text_rect = text_surface.get_rect(center=(WIDTH//2, HEIGHT - 30))
         screen.blit(text_surface, text_rect)
+
+    def handle_event(self, event):
+        if event["type"] == "CLICK":
+            x, y = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+            row = (y - self.offset_y) // self.cell_size
+
+            if 0 <= row < self.rows and 0 <= col < self.columns:
+                print(self.play_turn((row, col)))
+
+        elif event["type"] == "MOVE":
+            x, y = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+            row = (y - self.offset_y) // self.cell_size
+
+            if 0 <= row < self.rows and 0 <= col < self.columns:
+                self.hover_pos = (row, col)
+            else:
+                self.hover_pos = None

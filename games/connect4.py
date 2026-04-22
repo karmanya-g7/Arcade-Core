@@ -12,6 +12,8 @@ class Connect4(Game):
         super().__init__(p1, p2, 6, 7)  # standard board
         self.winning_cells = []
         self.hover_col = None
+        self.cell_size = 80
+        self.offset_x = (800 - self.columns * self.cell_size) // 2
 
     def is_valid_move(self, move):
         col = move
@@ -132,3 +134,22 @@ class Connect4(Game):
             text_surface = font.render(text, True, win_color)
             text_rect = text_surface.get_rect(center=(WIDTH//2, HEIGHT - 40))
             screen.blit(text_surface, text_rect)
+
+    def handle_event(self, event):
+        if event["type"] == "CLICK":
+            x, y = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+
+            if 0 <= col < self.columns:
+                print(self.play_turn(col))
+
+        elif event["type"] == "MOVE":
+            x, _ = event["pos"]
+
+            col = (x - self.offset_x) // self.cell_size
+
+            if 0 <= col < self.columns:
+                self.hover_col = col
+            else:
+                self.hover_col = None
