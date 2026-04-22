@@ -1,5 +1,10 @@
 import numpy as np
+import datetime
+import csv
+from pathlib import Path
 
+# using ../history.csv directly causes problems after inheritance
+HISTORY = Path(__file__).resolve().parent.parent / "history.csv"
 class Game:
     def __init__(self, p1, p2, rows, columns, dtype=int):
         self.p1 = p1
@@ -49,3 +54,19 @@ class Game:
         else:
             self.switch_turn()
             return "Continue"    
+
+    def update_history(self):
+
+        with open(HISTORY, "a", newline='') as f:
+            fieldnames = ["winner", "loser", "date", "game"]
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            
+            # Check if file empty
+            if f.tell() == 0:
+                writer.writeheader()
+            
+            writer.writerow({
+                "winner": self.winner,
+                "loser": self.p1 if self.winner == self.p2 else self.p2,
+                "date": datetime.datetime.now().isoformat(),
+                "game": self.__class__.__name__})

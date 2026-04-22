@@ -81,7 +81,8 @@ class Menu:
 
     def _draw_title(self):
         pulse = int(180 + 60 * math.sin(self.tick * 0.05))
-        title = self.font_title.render("ARCADE CORE", True, (0, pulse, 130))
+        title_text = "POST GAME" if self.options == ["Replay", "Main Menu", "Quit"] else "ARCADE CORE"
+        title = self.font_title.render(title_text, True, (0, pulse, 130))
         W = self.screen.get_width()
         self.screen.blit(title, title.get_rect(center=(W // 2, 100)))
 
@@ -173,6 +174,29 @@ class Menu:
                     result = self._handle_click(event.pos)
                     if result:
                         return result
+
+    # Post game options
+    def post_game_options(self):
+        # backup
+        original_options = self.options
+        original_index = self.selected_index
+        original_offsets = self.slide_offsets
+
+        # override
+        self.options = ["Replay", "Main Menu", "Quit"]
+        self.selected_index = 0
+        self.slide_offsets = [500.0] * len(self.options)
+
+        result = self.get_choice()
+
+        # restore
+        self.options = original_options
+        self.selected_index = original_index
+        self.slide_offsets = original_offsets
+
+        return result
+
+
 
     # Cleanup
 
