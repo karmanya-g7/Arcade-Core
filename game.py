@@ -3,6 +3,10 @@ from ui.renderer import Renderer
 from games.tictactoe import TicTacToe
 from games.connect4 import Connect4
 from games.othello import Othello
+import subprocess
+import matplotlib.pyplot as plt
+import csv
+from collections import Counter
 import sys
 
 player1 = sys.argv[1]
@@ -12,6 +16,45 @@ renderer = Renderer()
 
 games = {"Tic Tac Toe": TicTacToe, "Connect Four": Connect4, "Othello": Othello}
 
+def show_stats():
+    try:
+        winners = []
+        games = []
+
+        with open("history.csv", newline='') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                winners.append(row["winner"])
+                games.append(row["game"])
+
+        # ---- Top 5 Players ----
+        win_count = Counter(winners).most_common(5)
+
+        players = [p for p, _ in win_count]
+        counts = [c for _, c in win_count]
+
+        plt.figure()
+        plt.bar(players, counts)
+        plt.title("Top 5 Players by Wins")
+        plt.xlabel("Player")
+        plt.ylabel("Wins")
+
+        # ---- Most Played Games ----
+        game_count = Counter(games)
+
+        labels = list(game_count.keys())
+        sizes = list(game_count.values())
+
+        plt.figure()
+        plt.pie(sizes, labels=labels, autopct="%1.1f%%")
+        plt.title("Most Played Games")
+
+        plt.show()
+
+    except Exception as e:
+        print("Matplotlib error:", e)
+
+    
 def run_game(game, renderer):
     while True:
         events = renderer.get_events()
@@ -26,6 +69,11 @@ def run_game(game, renderer):
 
         if game.game_over:
             game.update_history()
+
+            subprocess.run(["bash", "leaderboard.sh"])
+
+            show_stats()
+
             return game
 
 while True:
