@@ -62,15 +62,6 @@ def _set_plot_style():
         "legend.fontsize": 9,
     })
 
-def _set_custom_font():
-    try:
-        font_path = PROJECT_ROOT / "assets" / "fonts" / "PressStart2P.ttf"
-        font_prop = font_manager.FontProperties(fname=font_path)
-
-        plt.rcParams["font.family"] = font_prop.get_name()
-    except:
-        pass
-
 pygame.init()
 screen = pygame.display.set_mode((1024, 800))
 pygame.display.set_caption("Arcade Core")

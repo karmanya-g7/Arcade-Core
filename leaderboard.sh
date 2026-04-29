@@ -4,6 +4,48 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SORT_METRIC="${1:-ratio}"
 FILE="$SCRIPT_DIR/history.csv"
 
+terminal_width() {
+	local width
+	width=$(tput cols 2>/dev/null || echo 80)
+	echo "$width"
+}
+
+center_text() {
+	local text="$1"
+	local width
+	local pad
+
+	width=$(terminal_width)
+	if (( ${#text} >= width )); then
+		echo "$text"
+		return
+	fi
+
+	pad=$(( (width - ${#text}) / 2 ))
+	printf "%*s%s" "$pad" "" "$text"
+}
+
+print_rule() {
+	local width
+	width=$(terminal_width)
+	printf "%*s\n" "$width" "" | tr ' ' '='
+}
+
+print_centered_block() {
+	local width
+	local pad
+	local line
+
+	width=$(terminal_width)
+	pad=$(( (width - $1) / 2 ))
+	pad=$(( pad > 0 ? pad : 0 ))
+	shift
+
+	for line in "$@"; do
+		printf "%*s%s\n" "$pad" "" "$line"
+	done
+}
+
 if [[ ! -s "$FILE" ]]; then
 	echo "No game records found."
 	exit 0
@@ -95,14 +137,34 @@ case "$SORT_METRIC" in
 		;;
 esac
 
+table_header=$(printf "%-14s | %-16s | %4s | %6s | %8s" "Game" "Player" "Wins" "Losses" "Ratio")
+title="LEADERBOARD"
+subtitle="Sorted by $SORT_METRIC"
+
+echo
 tput bold
 tput setaf 6
-echo "==================== LEADERBOARD ===================="
+print_rule
+printf "%s\n" "$(center_text "$title")"
+printf "%s\n" "$(center_text "$subtitle")"
+print_rule
 tput sgr0
 
-printf "%-14s | %-16s | %4s | %6s | %8s\n" "Game" "Player" "Wins" "Losses" "Ratio"
+table_rows=()
+table_width=${#table_header}
 
 while IFS=$'\t' read -r game player wins losses ratio; do
 	[[ -z "$game" ]] && continue
-	printf "%-14s | %-16s | %4d | %6d | %8.3f\n" "$game" "$player" "$wins" "$losses" "$ratio"
+	row=$(printf "%-14s | %-16s | %4d | %6d | %8.3f" "$game" "$player" "$wins" "$losses" "$ratio")
+	table_rows+=("$row")
+	if (( ${#row} > table_width )); then
+		table_width=${#row}
+	fi
 done <<< "$sorted_rows"
+
+table_rule=$(printf "%*s" "$table_width" "" | tr ' ' '-')
+print_centered_block "$table_width" "$table_header" "$table_rule"
+
+print_centered_block "$table_width" "${table_rows[@]}"
+
+echo
