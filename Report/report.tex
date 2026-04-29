@@ -64,12 +64,10 @@
 \maketitle
 \tableofcontents
 \newpage
-
 \section{Overview}
 Arcade Core is a two-player game hub that combines a Bash-based authentication and launch layer with a Python/Pygame game engine. Players register or log in from the terminal, launch a chosen game with two distinct usernames, and then play inside a retro-styled graphical interface with persistent match history, leaderboard rankings, and post-game analytics.
 
 The project is organized so the shell entry point handles identity and startup flow, while the Python side handles game rules, rendering, statistics, and the in-game post-match experience. This separation keeps the menu flow lightweight and leaves the board-game logic inside reusable Python classes.
-
 
 \section{External Libraries}
 Table~\ref{tab:libraries} lists the main external dependencies used by the project, along with the role each one plays in Arcade Core specifically.
