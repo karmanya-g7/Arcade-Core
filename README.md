@@ -159,7 +159,7 @@ Played on a **10×10 board**. The first player to place **5 marks in a row** (ho
 Standard **8×8** Othello rules. A move is valid only if it flanks at least one opponent disc in a straight line. All flanked discs are flipped. If a player has no valid moves, their turn is skipped. The player with more discs when neither player can move wins.
 
 ### Connect Four
-A **6×7** vertical grid. Pieces fall to the lowest empty row. First to get **4 in a row** (horizontal, vertical, or diagonal) wins. A column hover preview shows where your piece will drop.
+A **7×7** vertical grid. Pieces fall to the lowest empty row. First to get **4 in a row** (horizontal, vertical, or diagonal) wins. A column hover preview shows where your piece will drop.
 
 ### Checkers
 Standard **8×8** checkers. Pieces move diagonally on dark squares. Captures are mandatory when available. Pieces reaching the far rank are promoted to kings and may move in all four diagonal directions. Multi-jump chains are supported.

@@ -109,7 +109,7 @@ class TicTacToe(Game):
                     # draw O
                     pygame.draw.circle(screen, (0,0,255), center, 20, 3)
 
-        # ---- hover preview ----
+        # hover preview
         if self.hover_pos:
             r, c = self.hover_pos
 

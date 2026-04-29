@@ -8,7 +8,6 @@ from games.othello import Othello
 from games.checkers import Checkers
 import subprocess
 import matplotlib.pyplot as plt
-from matplotlib import font_manager
 import csv
 from collections import Counter
 import sys
@@ -75,6 +74,7 @@ games = {
     "Checkers": Checkers
 }
 
+# Generates a bar chart of top 5 players by wins for a specific game or overall if no game specified
 def generate_stats(game_name=None):
     try:
         winners = []
@@ -127,6 +127,9 @@ def generate_stats(game_name=None):
 
     except Exception as e:
         print("Stats error:", e)
+
+# Displays the stats screen with options to view overall or game-specific leaderboards,
+#  which call generate_stats with appropriate filters
 
 def show_stats_screen(renderer, game_name=None):
     import pygame
@@ -194,6 +197,7 @@ def show_stats_screen(renderer, game_name=None):
                             subprocess.run(["bash", "leaderboard.sh", metric])
                             mode = "main"
 
+# Generates a pie chart of most played games overall, or filtered by game if game_name provided
 def generate_most_played():
     try:
         games_list = []
@@ -205,6 +209,7 @@ def generate_most_played():
 
         game_count = Counter(games_list)
 
+        # handle no-data
         if not game_count:
             plt.figure(figsize=(6, 4))
             plt.text(0.5, 0.5, "No play history yet", ha='center', va='center', fontsize=14)
@@ -250,6 +255,7 @@ def generate_most_played():
     except Exception as e:
         print("Error:", e)
 
+# Generates a horizontal bar chart showing the player with most wins for each game, sorted by win count
 def generate_most_wins_per_game():
     try:
         data = {}
@@ -309,6 +315,7 @@ def generate_most_wins_per_game():
     except Exception as e:
         print("Error:", e)
 
+# Displays the stats screen with options to view most played games or most wins per game
 def show_game_stats_screen(renderer):
     import pygame
 
@@ -390,46 +397,7 @@ def show_game_stats_screen(renderer):
 
                         stats_img = pygame.image.load(STATS_PATH)
 
-
-def show_stats():
-    try:
-        winners = []
-        games = []
-
-        with open("history.csv", newline='') as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                winners.append(row["winner"])
-                games.append(row["game"])
-
-        # ---- Top 5 Players ----
-        win_count = Counter(winners).most_common(5)
-
-        players = [p for p, _ in win_count]
-        counts = [c for _, c in win_count]
-
-        plt.figure()
-        plt.bar(players, counts, alpha=0.8)
-        plt.title("Top 5 Players by Wins")
-        plt.xlabel("Player")
-        plt.ylabel("Wins")
-
-        # ---- Most Played Games ----
-        game_count = Counter(games)
-
-        labels = list(game_count.keys())
-        sizes = list(game_count.values())
-
-        plt.figure()
-        plt.pie(sizes, labels=labels, autopct="%1.1f%%", wedgeprops={"alpha":0.85})
-        plt.title("Most Played Games")
-
-        plt.show()
-
-    except Exception as e:
-        print("Matplotlib error:", e)
-
-    
+# Main game loop that runs until the game is over, then returns the finished game object for post-game options    
 def run_game(game, renderer):
     while True:
         events = renderer.get_events()
@@ -447,6 +415,7 @@ def run_game(game, renderer):
 
             return game
 
+# Main menu loop handling game selection, stats viewing, and post-game options
 while True:
     menu = Menu(screen, player1, player2)
     menu.draw()
@@ -460,7 +429,7 @@ while True:
     # For redundancy
     if choice == "Exit":
         renderer.quit()
-
+    
     while True:
         game = games[choice](player1, player2)
         run_game(game, renderer)

@@ -10,7 +10,7 @@ BOARD = (30, 60, 200)
 WIDTH, HEIGHT = 1024, 800
 class Connect4(Game):
     def __init__(self, p1, p2):
-        super().__init__(p1, p2, 6, 7)  # standard board
+        super().__init__(p1, p2, 7, 7)  # standard board
         self.winning_cells = []
         self.hover_col = None
         self.cell_size = 80

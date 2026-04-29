@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{listings}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue!60!black,
+	urlcolor=blue!60!black,
+	citecolor=blue!60!black,
+	pdftitle={Arcade Core Project Report},
+	pdfauthor={Om Prakash Behera, Karmanya Gupta}
+}
+
+\setstretch{1.12}
+\setlist[itemize]{leftmargin=1.4em}
+\setlist[enumerate]{leftmargin=1.8em}
+\renewcommand{\arraystretch}{1.18}
+
+\usepackage{xcolor}
+
+\lstdefinestyle{projectcode}{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue!70!black}\bfseries,
+	commentstyle=\color{green!50!black}\itshape,
+	stringstyle=\color{orange!70!black},
+	numberstyle=\tiny\color{gray},
+	numbers=left,
+	stepnumber=1,
+	numbersep=8pt,
+	backgroundcolor=\color{black!3},
+	frame=single,
+	rulecolor=\color{black!20},
+	frameround=tttt,
+	breaklines=true,
+	breakatwhitespace=true,
+	columns=fullflexible,
+	showstringspaces=false,
+	tabsize=2,
+	captionpos=b,
+	aboveskip=1em,
+	belowskip=1em
+}
+
+\title{Arcade Core Project Report}
+\author{Om Prakash Behera \and Karmanya Gupta}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Overview}
+Arcade Core is a two-player game hub that combines a Bash-based authentication and launch layer with a Python/Pygame game engine. Players register or log in from the terminal, launch a chosen game with two distinct usernames, and then play inside a retro-styled graphical interface with persistent match history, leaderboard rankings, and post-game analytics.
+
+The project is organized so the shell entry point handles identity and startup flow, while the Python side handles game rules, rendering, statistics, and the in-game post-match experience. This separation keeps the menu flow lightweight and leaves the board-game logic inside reusable Python classes.
+
+
+\section{External Libraries}
+Table~\ref{tab:libraries} lists the main external dependencies used by the project, along with the role each one plays in Arcade Core specifically.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.74\textwidth}}
+\toprule
+\textbf{Library / Tool} & \textbf{Project-specific use} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Library / Tool} & \textbf{Project-specific use} \\
+\midrule
+\endhead
+pygame-ce & Provides the game window, input handling, fonts, audio, drawing, and event loop used by the main menu, game board, and post-game menus. \\
+NumPy & Stores each game board as an array and supports fast vectorized rule checks, move validation, and win detection. \\
+Matplotlib & Generates the in-game analytics charts shown in the stats screens. \\
+pathlib & To build portable file paths portably for all runtime assets such as history logs, stats images, and user data files. \\
+csv & For reading and writing into CSV files. \\
+collections & `Counter` is used to compute player and game frequencies. \\
+datetime & Timestamps finished games before appending them to the history.csv \\
+subprocess & Launches the leaderboard script from the GUI layer when the user opens the leaderboard view. \\
+sys & To get command-line player names and pass them into the game engine. \\
+math & For effect geometry calculations in the Pygame UI layer. \\
+random & For the animated menu and particle-style presentation effects. \\
+\bottomrule
+\caption{Libraries and supporting tools used in Arcade Core.}
+\label{tab:libraries}
+\end{longtable}
+
+
+\section{Features Implemented}
+
+\subsection{Terminal Launcher and Authentication}
+Project begins with a bash launcherthat handles login and registration.
+Validated usernames, and passwords hashed using SHA-256 are stored in a file.
+Launcher ensures unique accounts and also comes with ASCII animated title screen.
+
+\subsection{Game Engine}
+Game Engine is Python in mainly pygame-ce. It handles rendering, input, and the overall game loop. A overall game class acts as the parent class for all games. Separate files handle rendering and menu effects. The common game loop ensures smooth running of games.
+
+\subsection{Games}
+There are four playable board games: Tic-Tac-Toe, Connect Four, Othello, and Checkers. Each game has its own board geometry, move rules, winner logic, and draw handling. The implementations all inherit from a common base class, which keeps the turn-based flow consistent.
+
+\subsection{Leaderboard and Statistics}
+After each game, the result is appended to a history file. The leaderboard script reads that history, aggregates wins and losses per player and game, and prints a ranked table sorted by wins, losses, or win/loss ratio. That means the project keeps long-term player progress even after the application exits. Similarly, matplotlib also collects win/loss, most games played other statistics for display later.
+
+\subsection{Retro UI effects}
+The UI is designed to resemble a retro arcade style. This includes effects such as scanlines, vignette shading, and animated particles in the background. Custom fonts and a darker color palette are used for consistency.
+
+\subsection{Main menu and Post-game loops}
+After a match ends, the game returns to a post-game menu where the user can view stats, inspect the leaderboard, or start another match. This ensures the interface feels smooth.
+
+
+\section{Installation and Usage}
+\subsection{Requirements and Installation}
+The project targets a Linux environment with Bash, Python 3, and a working graphical session. The main Python dependencies are pygame-ce, NumPy, and Matplotlib. The project also uses terminal utilities such as \texttt{awk}, \texttt{sort}, \texttt{tput}, \texttt{sha256sum}, and \texttt{pulseaudio}.
+All the bash utilities should already be present in any basic ubuntu installation.
+
+The project ships a \texttt{requirements.txt}:
+ 
+\begin{lstlisting}[style=projectcode]
+pygame-ce>=2.4
+numpy>=1.24
+matplotlib>=3.7
+\end{lstlisting}
+ 
+Install in a virtual environment (recommended):
+ 
+\begin{lstlisting}[style=projectcode]
+git clone <repo-url> Arcade-Core
+cd Arcade-Core
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+chmod +x main.sh leaderboard.sh
+\end{lstlisting}
+
+\subsection{Run}
+Launch the project from the repository root:
+\begin{lstlisting}[style=projectcode]
+./main.sh
+\end{lstlisting}
+
+The normal flow is:
+\begin{enumerate}
+	\item The animated title screen appears.
+	\item The terminal menu lets the user log in, register, or exit.
+	\item Two distinct players authenticate.
+	\item The Pygame game engine opens and the selected game starts.
+	\item Finished matches are recorded in \texttt{history.csv} and may be viewed through the leaderboard or stats screens.
+\end{enumerate}
+
+\subsection{Generated files}
+The application creates and updates several runtime files automatically:
+\begin{itemize}
+	\item \texttt{users.tsv} for stored usernames and SHA-256 password hashes.
+	\item \texttt{history.csv} for completed match results.
+	\item \texttt{assets/img/stats.png} for the rendered analytics image.
+\end{itemize}
+
+
+\section{Code Logic}
+
+\subsection{Initialization and Authentication (\texttt{main.sh})}
+
+\subsubsection{Authentication}
+Credentials are stored in \texttt{users.tsv}, with passwords hashed using SHA-256. During login, the script compares the entered password (after hashing) with the stored value. Registration ensures that usernames are unique before adding a new entry.
+
+\subsubsection{GUI}
+
+The terminal interface is implemented entirely in Bash using \texttt{tput} for cursor positioning, colouring, and screen control. Instead of printing output sequentially, the terminal is treated as a structured canvas divided into fixed regions such as header, body, and footer.
+
+The layout is defined using fixed row indices, ensuring that different UI elements are always rendered in consistent positions:
+\begin{lstlisting}[style=projectcode, language=bash]
+HEADER_HEIGHT=3
+BODY_START_ROW=5
+TITLE_ROW=$BODY_START_ROW
+INFO_ROW=$((BODY_START_ROW + 1))
+MENU_ROW_START=$((BODY_START_ROW + 2))
+\end{lstlisting}
+
+I added this after I observed that bash has issues with redrawing and rewriting over text. Also, this ensures removal of fewer lines while redrawing; ensuring smoother transitions.
+
+Rendering is handled through several helper functions for abstraction. For example, the following function writes text to a specific position while clearing any previous content:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+write_body_row() {
+    local row
+    local col="$2"
+    local text="$3"
+
+    row=$(clamp_body_row "$1")
+    tput cup "$row" "$col"
+    tput el
+    printf "%s" "$text"
+}
+\end{lstlisting}
+
+Here, \texttt{tput cup} moves the cursor, and \texttt{tput el} clears the line, enabling smooth updates without visual artifacts.
+
+A central renderer is used to manage screen updates. It separates the rendering process into header, body, and footer stages, ensuring a consistent structure across all screens:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+render_screen() {
+    local content_function="$1"
+
+    tput clear
+    draw_header
+    clear_body
+
+    if declare -F "$content_function" >/dev/null; then
+        "$content_function"
+    fi
+
+    draw_footer
+}
+\end{lstlisting}
+
+This design allows different screens (main menu, login, registration) to reuse the same rendering pipeline by simply passing different body-rendering functions.
+
+The main loop drives the interface by repeatedly rendering the menu and handling user input. Navigation is implemented using low-level key reading:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+read -rsn1 key
+case "$key" in
+    $'\x1b')
+        read -rsn2 -t 0.1 next_key
+        if [[ "$next_key" == "[A" ]]; then
+            ((selected--))
+        elif [[ "$next_key" == "[B" ]]; then
+            ((selected++))
+        fi
+        ;;
+esac
+\end{lstlisting}
+
+This permits navigation using arrow keys instead of just simple line based input.
+
+To improve responsiveness, the interface includes a basic animation and throttling mechanism:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+KEY_REPEAT_MS=60
+RENDER_MIN_MS=50
+\end{lstlisting}
+
+These values limit how frequently input is processed and how often the screen is redrawn. This was added after I noticed flickering and improper redrawing on holding down keys.
+
+Overall, the GUI is like a lightweight rendering system within the terminal, with structured layout, controlled rendering, and real-time input handling to create an interactive user interface.
+
+\subsection{Leaderboard (\texttt{leaderboard.sh})}
+The leaderboard script processes \texttt{history.csv} using \texttt{awk}. It aggregates statistics by combining game and player identifiers using \texttt{SUBSEP}. The script computes wins, losses, and win/loss ratios, and sorts the results based on the selected metric. Then the results are displayed on the terminal depending to the choice of the user in menu.
+
+The output is formatted according to terminal width using \texttt{tput}, ensuring readability across different screen sizes. Invalid or malformed entries are skipped to avoid errors during processing.
+
+\subsection{Startup Animation (\texttt{title.sh})}
+
+The project includes a standalone Bash script that renders an animated title screen before the main application starts. This script uses ASCII art, terminal control commands, and timed updates to create a visually engaging introduction.
+
+The title text is constructed using arrays of strings, where each array represents a frame of the animation.
+
+These frames are printed using helper functions that centre text horizontally and vertically based on the terminal size. This is achieved using \texttt{tput cols} and \texttt{tput lines}, allowing the animation to adapt dynamically to different terminal dimensions.
+
+A key feature of the animation is the disintegration effect, where characters are progressively removed from the screen:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+animate_disintegrate() {
+    local -a lines=("$@")
+    local -a positions=()
+
+    # Collect positions of non-space characters
+    for li in "${!lines[@]}"; do
+        line="${lines[$li]}"
+        for ((ci = 0; ci < ${#line}; ci++)); do
+            if [[ "${line:ci:1}" != " " ]]; then
+                positions+=("$li:$ci")
+            fi
+        done
+    done
+
+    # Gradually remove characters
+    while ((${#positions[@]} > 0)); do
+        idx=$(( RANDOM % ${#positions[@]} ))
+        pos="${positions[$idx]}"
+        li="${pos%%:*}"
+        ci="${pos##*:}"
+
+        line="${lines[$li]}"
+        lines[$li]="${line:0:ci} ${line:ci+1}"
+
+        unset 'positions[idx]'
+        positions=("${positions[@]}")
+
+        tput clear
+        print_block "${lines[@]}"
+    done
+}
+\end{lstlisting}
+
+This works by storing the positions of all visible characters and randomly removing them over time, creating a dissolving effect.
+
+The script also includes a frame-based animation system, where progressively larger ASCII frames are rendered in sequence:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+for f in "${frames[@]}"; do
+    tput clear
+    declare -n frame="$f"
+    print_block_fixed_pad "$frame_pad" "$frame_content_width" "${frame[@]}"
+    sleep 0.05
+done
+\end{lstlisting}
+Here, one annoying part was figuring out why \texttt{!f[@]} doesn't work but \texttt{frame[@]} does.
+
+To improve robustness, the script handles terminal resizing using signals:
+
+\begin{lstlisting}[style=projectcode, language=bash]
+trap 'resize_pending=1' WINCH
+\end{lstlisting}
+
+When the terminal size changes, the title is re-rendered to remain centred.
+
+Finally, the script displays a blinking prompt that waits for user input before continuing. This is implemented using timed input reads and alternating colours.
+
+Overall, the title script demonstrates how advanced visual effects and animations can be achieved in a terminal environment using only Bash and standard utilities.
+
+\subsection{The Generic Game Class}
+The core game logic is implemented through a shared base class. Each game stores its board as a NumPy array and maintains the current player and game state. A common turn-handling method controls the flow of the game by validating moves, updating the board, checking for a win or draw, and switching turns when required.
+
+This design ensures that all games follow a consistent structure while still allowing each game to define its own rules. The base class also includes a history update function, which records the winner, loser, date, and game name in \texttt{history.csv} after each match.
+
+\begin{lstlisting}[style=projectcode, language=Python, caption={Simplified turn handling logic}]
+def play_turn(self, move):
+    if not self.is_valid_move(move):
+        return False
+
+    self.apply_move(move)
+
+    if self.check_win():
+        self.game_over = True
+    elif self.check_draw():
+        self.game_over = True
+    else:
+        self.switch_player()
+
+    return True
+\end{lstlisting}
+
+\subsection{Tic Tac Toe (\texttt{tictactoe.py})}
+Tic-Tac-Toe is implemented on a 10$\times$10 NumPy board, with a win condition of five consecutive marks instead of the traditional three. Moves are validated by checking bounds and ensuring that the selected cell is empty.
+
+Win detection is handled using NumPy’s \texttt{sliding\_window\_view}, which allows the board to be scanned efficiently for fixed-size patterns. Horizontal, vertical, and diagonal windows of size 5 are extracted and summed to detect five-in-a-row conditions. This avoids explicit nested loops and keeps the logic compact and efficient.
+
+The implementation also tracks the exact winning cells, which are later highlighted in the rendering stage to provide visual feedback.
+
+\subsection{Connect 4 (\texttt{connect4.py})}
+Connect Four uses a 7$\times$7 board and introduces a gravity-based mechanic. Instead of placing pieces directly, each move specifies a column, and the piece is inserted into the lowest available row in that column. This is handled by iterating from the bottom of the column upwards until an empty cell is found.
+
+Similar to Tic-Tac-Toe, win detection is implemented using \texttt{sliding\_window\_view}. The board is converted into a binary representation for the current player, and windows of size 4 are checked for horizontal, vertical, and diagonal alignments. This allows all win conditions to be handled in a uniform way.
+
+The implementation also includes a hover preview system, which shows where the next piece will fall, improving user interaction.
+
+\subsection{Othello (\texttt{othello.py})}
+Othello is implemented on an 8$\times$8 board with the standard four-disc starting configuration. The main challenge in this game is move validation, as a move is only legal if it flips at least one opponent disc.
+
+To handle this, the implementation defines all eight possible directions and scans outward from the selected cell. If a sequence of opponent discs is bounded by the current player’s disc, those positions are collected and flipped. This logic is encapsulated in a helper function that returns all discs affected by a move.
+
+After each move, the list of valid moves is recomputed. If the next player has no valid moves, the turn is automatically skipped, which is a key rule in Othello. The game ends when neither player has any valid moves, at which point the winner is determined by counting discs.
+
+\subsection{Checkers (\texttt{checkers.py})}
+Checkers is implemented on an 8$\times$8 board, using only the dark squares for gameplay. Pieces are represented using signed integers, where the sign indicates the player and the magnitude distinguishes between normal pieces and kings.
+
+Movement logic is more complex compared to the other games. Each piece has a set of allowed directions based on its type (regular or king), and possible moves are generated dynamically. The implementation separates normal moves from capture moves and enforces the rule that captures are mandatory.
+
+When a capture is made, the system checks whether additional captures are possible from the new position. If so, the player must continue the sequence in the same turn, enabling multi-jump chains. Promotion to king occurs when a piece reaches the opposite end of the board.
+
+Win detection is based on two conditions: if a player has no remaining pieces, or if they have no valid moves left. This is determined by scanning the board and attempting to generate moves for the current player.
+
+\section{Hurdles Faced}
+
+\subsection{stdout vs stderr}
+While both stdout and stderr send output to the terminal by default, only stdout is returned by a function. Hence, I had to migrate my entire terminal output to stderr, while sending all stdout to \texttt{/dev/null}. This ensured separation of printint and return.
+
+\subsection{Behaviour of bash arrays}
+The behaviour of arrays in bash was pretty confusing in how it handled and stored data to me as they don't store multidimentionsl data. So, while animating title screen, I had to figure workarounds for this.
+
+\subsection{Behaviour of Menu class with game loop}
+Since I use Menu class object for displaying the menus, I had to include several while True loops in game.py to ensure that the menu state was reset after every game or on force exit by the user.
+
+\section{What Would We Do With 10 More Hours?}
+
+With more time, the following improvements would be worth implementing:
+
+\begin{itemize}
+    \item Add an AI opponent to permit single-player gameplay instead of requiring two users; though this isn't possible in $10$ hours.
+    
+    \item Add more keyboard shortcuts (e.g., escape to go back, quick replay keys) to improve user interaction in both the terminal and the Python game loop.
+    
+    \item As neither of us are very good artists nor did we want to use AI-generated images, we were unable to implement animations for Othello flips or Connect Four drops. With more time, we would integrate simple animations and improve visual assets.
+    
+    \item Add better visual feedback in games, such as highlighting winning moves and showing valid move hints (especially in Othello).
+    
+    \item Improve the statistics screens by refining layout, handling edge cases (e.g., no data), and adding clearer labels.
+    
+    \item Cache generated statistics images instead of regenerating them every time, to reduce unnecessary computation.
+    
+    \item Improve error handling in scripts such as the leaderboard and authentication system to handle malformed inputs more gracefully.
+    
+    \item Refactor codebase into a simple state-machine layout; where a single loop handles all transisitions and ensures furthur additions would be easier.
+
+    \item Add a simple settings option (e.g., toggle sound or adjust UI effects), which can be implemented with minimal changes but improves usability.
+\end{itemize}
+
+\section{Bibliography}
+
+\begin{thebibliography}{12}
+
+\bibitem{pygamece}
+Pygame Community,
+\emph{pygame-ce Documentation}.
+\url{https://pyga.me/docs/}
+
+\bibitem{numpy}
+NumPy Developers,
+\emph{NumPy Documentation}.
+\url{https://numpy.org/doc/}
+
+\bibitem{matplotlib}
+Matplotlib Development Team,
+\emph{Matplotlib Documentation}.
+\url{https://matplotlib.org/stable/contents.html}
+
+\bibitem{python}
+Python Software Foundation,
+\emph{Python Documentation}.
+\url{https://docs.python.org/3/}
+
+\bibitem{gnu-bash}
+GNU Project,
+\emph{Bash Reference Manual}.
+\url{https://www.gnu.org/software/bash/manual/}
+
+\bibitem{gnu-awk}
+A.~D. Robbins,
+\emph{GNU Awk User's Guide}.
+\url{https://www.gnu.org/software/gawk/manual/}
+
+\bibitem{tput}
+The Open Group,
+\texttt{tput} --- terminfo capability interface.
+\url{https://man7.org/linux/man-pages/man1/tput.1.html}
+
+\bibitem{othello}
+World Othello Federation,
+\emph{Official Rules of Othello}.
+\url{https://www.worldothello.org/about/about-othello/othello-rules/official-rules}
+
+\bibitem{checkers}
+American Checkers Federation,
+\emph{Official Rules of Checkers}.
+\url{https://www.usacheckers.com/rulesofcheckers.php}
+
+\bibitem{opengameart}
+OpenGameArt,
+\emph{OpenGameArt.org Asset Repository}.
+\url{https://opengameart.org/}
+
+\bibitem{ascii-animation}
+GitHub Engineering,
+\emph{From Pixels to Characters: The Engineering Behind Animated ASCII Banners}.
+\href{https://github.blog/engineering/from-pixels-to-characters-the-engineering-behind-github-copilot-clis-animated-ascii-banner/}{GitHub Engineering Blog}
+
+\bibitem{taag}
+Patorjk,
+\emph{Text to ASCII Art Generator (TAAG)}.
+\url{https://patorjk.com/software/taag/}
+
+\end{thebibliography}
+\end{document}

@@ -38,11 +38,12 @@ class Checkers(Game):
             for c in range(8):
                 if (r+c)%2==1:
                     if r<3:
-                        self.board[r][c]=-1
+                        self.board[r][c]=-1 # player 2 pieces
                     elif r>4:
-                        self.board[r][c]=1
+                        self.board[r][c]=1  # player 1 pieces
 
     def get_directions(self,piece):
+        # Normal pieces move forward only, kings move both ways
         if piece==1: return [(-1,-1),(-1,1)]
         if piece==-1: return [(1,-1),(1,1)]
         return [(-1,-1),(-1,1),(1,-1),(1,1)]
@@ -58,19 +59,25 @@ class Checkers(Game):
                 moves,caps=self.get_moves_for_piece(r,c)
                 if caps: captures[(r,c)]=caps
                 elif moves: normal[(r,c)]=moves
+        
+        # If capture exists: must play capture (rule)
         return (captures,True) if captures else (normal,False)
 
     def get_moves_for_piece(self,r,c):
         piece=self.board[r][c]
         dirs=self.get_directions(piece)
         moves,captures=[],[]
+
         for dr,dc in dirs:
             nr,nc=r+dr,c+dc
             if 0<=nr<8 and 0<=nc<8:
                 target=self.board[nr][nc]
+
                 if target==0:
+                    # Simple move
                     moves.append((nr,nc))
                 elif target*piece<0:
+                    # Enemy piece: check for capture
                     jr,jc=nr+dr,nc+dc
                     if 0<=jr<8 and 0<=jc<8 and self.board[jr][jc]==0:
                         captures.append((jr,jc,nr,nc))
@@ -83,12 +90,14 @@ class Checkers(Game):
         if self.must_capture:
             for m in self.valid_moves.get((sr,sc),[]):
                 if (move[0],move[1])==(m[0],m[1]):
+                    # Capture
                     self.board[move[0]][move[1]]=piece
                     self.board[sr][sc]=0
                     self.board[m[2]][m[3]]=0
 
                     r,c=move
                     if piece==1 and r==0:
+                        # Promote to king
                         self.board[r][c]=2
                         self.selected=None
                         self.valid_moves={}
@@ -98,7 +107,8 @@ class Checkers(Game):
                         self.selected=None
                         self.valid_moves={}
                         return True
-
+                    
+                    # Check for multi-jump
                     self.selected=(move[0],move[1])
                     _,new_caps=self.get_moves_for_piece(*self.selected)
                     if new_caps:
@@ -107,6 +117,7 @@ class Checkers(Game):
                         return False
                     break
         else:
+            # Normal move
             self.board[move[0]][move[1]]=piece
             self.board[sr][sc]=0
             r,c=move

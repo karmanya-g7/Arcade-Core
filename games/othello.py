@@ -94,7 +94,7 @@ class Othello(Game):
         self.update_valid_moves()
 
         if not self.valid_moves:
-            # opponent has no moves → skip turn back
+            # opponent has no moves: skip turn back
             self.switch_turn()
             self.update_valid_moves()
 

@@ -1,5 +1,4 @@
 import pygame
-import math
 
 def draw_scanlines(screen):
     W, H = screen.get_size()
