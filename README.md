@@ -117,6 +117,8 @@ pip install pygame-ce numpy matplotlib
 
 > **Note:** Some systems won't permit system-wide installs; in which case use a `venv`.
 
+> **Note:** It may be better to not use `Python 3.14` as there may exist some dependency issues.
+
 ---
 
 ## Running the Project
