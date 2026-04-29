@@ -68,5 +68,5 @@ class Game:
             writer.writerow({
                 "winner": self.winner,
                 "loser": self.p1 if self.winner == self.p2 else self.p2,
-                "date": datetime.datetime.now().isoformat(),
+                "date": datetime.datetime.now().strftime("%Y-%m-%d"),
                 "game": self.__class__.__name__})

@@ -8,6 +8,7 @@ from games.othello import Othello
 from games.checkers import Checkers
 import subprocess
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import csv
 from collections import Counter
 import sys
@@ -25,6 +26,50 @@ def normalize_game_name(name):
     if name is None:
         return None
     return "".join(name.split()).lower()
+ 
+# Was trying to use "seaborn-darkgrid" but realized that this will run on a 
+# barebones linux system so need a fallback
+def _set_plot_style():
+    """Choose a safe plotting style with fallbacks for minimal installs.
+
+    Tries a list of preferred builtin styles, then falls back to explicit
+    rcParams so plots render sensibly on bare matplotlib installations.
+    """
+    # prefer a dark style for better contrast in the UI
+    preferred = ["seaborn-darkgrid", "dark_background"]
+    for s in preferred:
+        if s in plt.style.available:
+            plt.style.use(s)
+            return
+
+    # Dark fallback for minimal installs
+    plt.rcParams.update({
+        "figure.facecolor": "#121212",
+        "axes.facecolor": "#121212",
+        "axes.edgecolor": "white",
+        "axes.labelcolor": "white",
+        "text.color": "white",
+        "xtick.color": "white",
+        "ytick.color": "white",
+        "axes.grid": True,
+        "grid.color": "#2a2a2a",
+        "grid.linestyle": "-",
+        "font.size": 10,
+        "axes.titlesize": 12,
+        "axes.labelsize": 10,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "legend.fontsize": 9,
+    })
+
+def _set_custom_font():
+    try:
+        font_path = PROJECT_ROOT / "assets" / "fonts" / "PressStart2P.ttf"
+        font_prop = font_manager.FontProperties(fname=font_path)
+
+        plt.rcParams["font.family"] = font_prop.get_name()
+    except:
+        pass
 
 pygame.init()
 screen = pygame.display.set_mode((1024, 800))
@@ -55,18 +100,38 @@ def generate_stats(game_name=None):
         players = [p for p, _ in win_count]
         counts = [c for _, c in win_count]
 
-        plt.figure(figsize=(8, 6))
-        plt.bar(players, counts)
+        # handle no-data
+        if not players:
+            plt.figure(figsize=(6.5, 6))
+            plt.text(0.5, 0.5, "No wins recorded yet", ha='center', va='center', fontsize=14)
+            STATS_PATH.parent.mkdir(parents=True, exist_ok=True)
+            plt.savefig(STATS_PATH, bbox_inches='tight')
+            plt.close()
+            return
+
+        _set_plot_style()
+        plt.figure(figsize=(6.5, 6))
+        cmap = plt.get_cmap('tab10')
+        colors = [cmap(i) for i in range(len(players))]
+
+        bars = plt.bar(players, counts, color=colors, edgecolor='white', linewidth=0.8, alpha=0.8)
+
+        # annotate counts above bars
+        for bar, cnt in zip(bars, counts):
+            height = bar.get_height()
+            plt.text(bar.get_x() + bar.get_width() / 2, height + 0.05, str(cnt), ha='center', va='bottom', fontsize=9)
+
         if game_name:
-            plt.title(f"Top 5 Players by Wins for {game_name}")
+            plt.title(f"Top {len(players)} Players by Wins for {game_name}")
         else:
-            plt.title("Top 5 Players by Wins")
+            plt.title(f"Top {len(players)} Players by Wins")
+
         plt.xlabel("Player")
         plt.ylabel("Wins")
+        plt.ylim(0, max(counts) * 1.2 + 1)
 
         plt.tight_layout()
-        STATS_PATH.parent.mkdir(parents=True, exist_ok=True)
-        plt.savefig(STATS_PATH)
+        plt.savefig(STATS_PATH, bbox_inches='tight')
         plt.close()
 
     except Exception as e:
@@ -82,7 +147,6 @@ def show_stats_screen(renderer, game_name=None):
 
     # Load image
     stats_img = pygame.image.load(STATS_PATH)
-    stats_img = pygame.transform.scale(stats_img, (700, 600))
 
     font = pygame.font.Font(None, 36)
 
@@ -139,6 +203,203 @@ def show_stats_screen(renderer, game_name=None):
                             subprocess.run(["bash", "leaderboard.sh", metric])
                             mode = "main"
 
+def generate_most_played():
+    try:
+        games_list = []
+
+        with open(HISTORY_PATH, newline='') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                games_list.append(row["game"])
+
+        game_count = Counter(games_list)
+
+        if not game_count:
+            plt.figure(figsize=(6, 4))
+            plt.text(0.5, 0.5, "No play history yet", ha='center', va='center', fontsize=14)
+            plt.savefig(STATS_PATH, bbox_inches='tight')
+            plt.close()
+            return
+
+        # sort by popularity
+        items = game_count.most_common()
+        labels = [g for g, _ in items]
+        sizes = [c for _, c in items]
+
+        _set_plot_style()
+        plt.figure(figsize=(6.5, 6))
+        cmap = plt.get_cmap('tab20')
+        colors = [cmap(i) for i in range(len(labels))]
+
+        pie_result = plt.pie(
+            sizes,
+            labels=labels,
+            autopct="%1.1f%%",
+            startangle=140,
+            colors=colors,
+            wedgeprops={"edgecolor": "w", "linewidth": 0.8, "alpha": 0.85},
+        )
+
+        # matplotlib may return 2- or 3-item tuple depending on autopct
+        texts = pie_result[1] if len(pie_result) > 1 else []
+        autotexts = pie_result[2] if len(pie_result) > 2 else []
+
+        for t in texts:
+            t.set_fontsize(9)
+        for a in autotexts:
+            a.set_fontsize(9)
+
+        plt.title("Most Played Games")
+        plt.axis('equal')
+
+        plt.tight_layout()
+        plt.savefig(STATS_PATH, bbox_inches='tight')
+        plt.close()
+
+    except Exception as e:
+        print("Error:", e)
+
+def generate_most_wins_per_game():
+    try:
+        data = {}
+
+        with open(HISTORY_PATH, newline='') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                game = row["game"]
+                winner = row["winner"]
+
+                if game not in data:
+                    data[game] = Counter()
+
+                data[game][winner] += 1
+
+        if not data:
+            plt.figure(figsize=(6.5, 6))
+            plt.text(0.5, 0.5, "No play history yet", ha='center', va='center', fontsize=14)
+            plt.savefig(STATS_PATH, bbox_inches='tight')
+            plt.close()
+            return
+
+        games = []
+        max_wins = []
+        labels = []
+
+        for game, counter in data.items():
+            player, wins = counter.most_common(1)[0]
+            games.append(game)
+            max_wins.append(wins)
+            labels.append(player)
+
+        # sort by wins descending for nicer layout
+        combined = sorted(zip(max_wins, games, labels), reverse=True)
+        max_wins_sorted, games_sorted, labels_sorted = zip(*combined)
+
+        _set_plot_style()
+        plt.figure(figsize=(6.5, 6))
+        y_pos = list(range(len(games_sorted)))
+        cmap = plt.get_cmap('tab10')
+        colors = [cmap(i) for i in range(len(games_sorted))]
+
+        plt.barh(y_pos, max_wins_sorted, color=colors, alpha=0.8)
+        plt.yticks(y_pos, games_sorted)
+        plt.xlabel('Wins')
+
+        # annotate player names on the bars
+        for i, (wins, player) in enumerate(zip(max_wins_sorted, labels_sorted)):
+            plt.text(wins + 0.1, i, player, va='center', fontsize=9)
+
+        plt.gca().invert_yaxis()
+        plt.title('Top Player per Game')
+        plt.tight_layout()
+        plt.savefig(STATS_PATH, bbox_inches='tight')
+        plt.close()
+
+    except Exception as e:
+        print("Error:", e)
+
+def show_game_stats_screen(renderer):
+    import pygame
+
+    screen = renderer.screen
+    clock = pygame.time.Clock()
+    font = pygame.font.Font(None, 36)
+
+    options = ["Most Played Games", "Most Wins", "Back"]
+
+    selected = 0
+
+    # default graph
+    generate_most_played()
+    stats_img = pygame.image.load(STATS_PATH)
+
+    while True:
+        screen.fill((8, 8, 18))
+
+        # LEFT MENU (supports mouse hover)
+        rects = []
+        mouse_pos = pygame.mouse.get_pos()
+        for i, opt in enumerate(options):
+            rect = pygame.Rect(50, 150 + i*80, 250, 50)
+
+            hovered = rect.collidepoint(mouse_pos)
+            if hovered:
+                selected = i
+
+            color = (0,255,160) if i == selected else (100,100,100)
+            pygame.draw.rect(screen, color, rect, 2)
+
+            text = font.render(opt, True, (255,255,255))
+            screen.blit(text, text.get_rect(center=rect.center))
+
+            rects.append((rect, opt))
+
+        # RIGHT IMAGE
+        screen.blit(stats_img, (350, 100))
+
+        pygame.display.flip()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                renderer.quit()
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    selected = (selected - 1) % len(options)
+                elif event.key == pygame.K_DOWN:
+                    selected = (selected + 1) % len(options)
+                elif event.key == pygame.K_RETURN:
+                    opt = options[selected]
+
+                    if opt == "Back":
+                        return
+
+                    elif opt == "Most Played Games":
+                        generate_most_played()
+
+                    elif opt == "Most Wins":
+                        generate_most_wins_per_game()
+
+                    stats_img = pygame.image.load(STATS_PATH)
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                pos = pygame.mouse.get_pos()
+
+                for rect, opt in rects:
+                    if rect.collidepoint(pos):
+
+                        if opt == "Back":
+                            return
+
+                        elif opt == "Most Played Games":
+                            generate_most_played()
+
+                        elif opt == "Most Wins":
+                            generate_most_wins_per_game()
+
+                        stats_img = pygame.image.load(STATS_PATH)
+
+
 def show_stats():
     try:
         winners = []
@@ -157,7 +418,7 @@ def show_stats():
         counts = [c for _, c in win_count]
 
         plt.figure()
-        plt.bar(players, counts)
+        plt.bar(players, counts, alpha=0.8)
         plt.title("Top 5 Players by Wins")
         plt.xlabel("Player")
         plt.ylabel("Wins")
@@ -169,7 +430,7 @@ def show_stats():
         sizes = list(game_count.values())
 
         plt.figure()
-        plt.pie(sizes, labels=labels, autopct="%1.1f%%")
+        plt.pie(sizes, labels=labels, autopct="%1.1f%%", wedgeprops={"alpha":0.85})
         plt.title("Most Played Games")
 
         plt.show()
@@ -198,7 +459,16 @@ def run_game(game, renderer):
 while True:
     menu = Menu(screen, player1, player2)
     menu.draw()
-    choice = menu.get_choice()  
+    choice = menu.get_choice()
+
+    # Not a game, so out here
+    if choice == "Game Stats":
+        show_game_stats_screen(renderer)
+        continue
+
+    # For redundancy
+    if choice == "Exit":
+        renderer.quit()
 
     while True:
         game = games[choice](player1, player2)
