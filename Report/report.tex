@@ -110,11 +110,15 @@ Launcher ensures unique accounts and also comes with ASCII animated title screen
 \subsection{Game Engine}
 Game Engine is Python in mainly pygame-ce. It handles rendering, input, and the overall game loop. A overall game class acts as the parent class for all games. Separate files handle rendering and menu effects. The common game loop ensures smooth running of games.
 
+Separate modules handle rendering and menu effects, allowing the logic and presentation layers to remain decoupled. This structure ensures consistency while still supporting different mechanics.
+
 \subsection{Games}
 There are four playable board games: Tic-Tac-Toe, Connect Four, Othello, and Checkers. Each game has its own board geometry, move rules, winner logic, and draw handling. The implementations all inherit from a common base class, which keeps the turn-based flow consistent.
 
 \subsection{Leaderboard and Statistics}
-After each game, the result is appended to a history file. The leaderboard script reads that history, aggregates wins and losses per player and game, and prints a ranked table sorted by wins, losses, or win/loss ratio. That means the project keeps long-term player progress even after the application exits. Similarly, matplotlib also collects win/loss, most games played other statistics for display later.
+After each game, the result is appended to a history file. The leaderboard script reads that history, aggregates wins and losses per player and game, and prints a ranked table sorted by wins, losses, or win/loss ratio. That means the project keeps long-term player progress even after the application exits. 
+
+Matplotlib is used to generate visual statistics such as top players and most-played games. These are saved as images and displayed within the application, providing a more intuitive view of player performance over time.
 
 \subsection{Retro UI effects}
 The UI is designed to resemble a retro arcade style. This includes effects such as scanlines, vignette shading, and animated particles in the background. Custom fonts and a darker color palette are used for consistency.
@@ -389,13 +393,16 @@ Win detection is based on two conditions: if a player has no remaining pieces, o
 \section{Hurdles Faced}
 
 \subsection{stdout vs stderr}
-While both stdout and stderr send output to the terminal by default, only stdout is returned by a function. Hence, I had to migrate my entire terminal output to stderr, while sending all stdout to \texttt{/dev/null}. This ensured separation of printint and return.
+While both stdout and stderr send output to the terminal by default, only stdout is captured when using command substitution in Bash. This caused issues when mixing display output and return values. The solution was to redirect display-related output to stderr while keeping functional output on stdout.
 
-\subsection{Behaviour of bash arrays}
-The behaviour of arrays in bash was pretty confusing in how it handled and stored data to me as they don't store multidimentionsl data. So, while animating title screen, I had to figure workarounds for this.
+\subsection{Behaviour of Bash Arrays}
+Bash arrays lack support for true multidimensional structures, which made it difficult to manage grid-like data for animations. This required custom handling using indexed representations and careful string manipulation.
 
-\subsection{Behaviour of Menu class with game loop}
-Since I use Menu class object for displaying the menus, I had to include several while True loops in game.py to ensure that the menu state was reset after every game or on force exit by the user.
+\subsection{Behaviour of Menu Class with Game Loop}
+Managing transitions between the menu system and the game loop required careful handling of control flow. Initially, nested loops caused inconsistent behaviour when returning from games. This was mitigated by restructuring the control logic to ensure proper state resets after each game.
+
+\subsection{Designing a Generic Game Engine}
+Designing a base class that could support multiple games with different rules was challenging. Each game required unique move validation and win conditions, but the overall structure needed to remain consistent. This was addressed through abstraction and enforcing a common interface across all game implementations.
 
 \section{What Would We Do With 10 More Hours?}
 
