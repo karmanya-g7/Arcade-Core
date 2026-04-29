@@ -143,7 +143,10 @@ class TicTacToe(Game):
         screen.blit(text_surface, text_rect)
         
         if self.game_over:
-            text = f"Winner: {self.winner}"
+            if self.winner == "-":
+                text = "Draw"
+            else:
+                text = f"Winner: {self.winner}"
         else:
             text = ""
 

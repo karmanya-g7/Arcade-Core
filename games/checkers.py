@@ -207,6 +207,18 @@ class Checkers(Game):
         font=pygame.font.Font(None,36)
         label=f"{self.current}'s Turn"
         screen.blit(font.render(label,True,(255,255,255)),(310,15))
+    
+        if self.game_over:
+            font = pygame.font.Font(None, 50)
+
+            if self.winner == "-":
+                text = "Draw"
+            else:
+                text = f"Winner: {self.winner}"
+
+            text_surface = font.render(text, True, (255, 255, 0))
+            text_rect = text_surface.get_rect(center=(WIDTH//2, HEIGHT - 40))
+            screen.blit(text_surface, text_rect)
 
     def handle_event(self,event):
         if event["type"]!="CLICK":

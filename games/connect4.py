@@ -121,7 +121,10 @@ class Connect4(Game):
         screen.blit(text_surface, text_rect)
 
         if self.game_over:
-            text = f"Winner: {self.winner}"
+            if self.winner == "-":
+                text = "Draw"
+            else:
+                text = f"Winner: {self.winner}"
             win_color = RED if self.get_player_id() == 1 else YELLOW
             text_surface = font.render(text, True, win_color)
             text_rect = text_surface.get_rect(center=(WIDTH//2, HEIGHT - 40))

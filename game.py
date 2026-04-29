@@ -84,7 +84,14 @@ def generate_stats(game_name=None):
             reader = csv.DictReader(f)
             for row in reader:
                 if normalized_game_name is None or normalize_game_name(row["game"]) == normalized_game_name:
-                    winners.append(row["winner"])
+                    winner = row["winner"]
+
+                    # skip draws
+                    if winner == "-" or not winner:
+                        continue
+
+                    winners.append(winner)
+
 
         win_count = Counter(winners).most_common(5)
 
@@ -266,6 +273,10 @@ def generate_most_wins_per_game():
                 game = row["game"]
                 winner = row["winner"]
 
+                # skip draws
+                if winner == "-" or not winner:
+                    continue
+
                 if game not in data:
                     data[game] = Counter()
 
@@ -411,8 +422,11 @@ def run_game(game, renderer):
         renderer.draw(game)
 
         if game.game_over:
-            game.update_history()
+            # show final state for a bit before exiting
+            pygame.display.update()
+            pygame.time.delay(2000)
 
+            game.update_history()            
             return game
 
 # Main menu loop handling game selection, stats viewing, and post-game options

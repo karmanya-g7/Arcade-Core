@@ -50,6 +50,7 @@ class Game:
             return f"{self.current} wins!"
         elif self.check_draw():
             self.game_over = True
+            self.winner = "-"   # mark draw
             return "Draw!"
         else:
             self.switch_turn()
@@ -65,8 +66,16 @@ class Game:
             if f.tell() == 0:
                 writer.writeheader()
             
+            if self.winner == "-":
+                winner = "-"
+                loser = "-"
+            else:
+                winner = self.winner
+                loser = self.p1 if self.winner == self.p2 else self.p2
+
             writer.writerow({
-                "winner": self.winner,
-                "loser": self.p1 if self.winner == self.p2 else self.p2,
+                "winner": winner,
+                "loser": loser,
                 "date": datetime.datetime.now().strftime("%Y-%m-%d"),
-                "game": self.__class__.__name__})
+                "game": self.__class__.__name__
+            })

@@ -122,7 +122,7 @@ class Othello(Game):
         elif p2_count > p1_count:
             self.winner = self.p2
         else:
-            self.winner = "Draw"
+            self.winner = "-"
 
         return True
     
@@ -206,7 +206,10 @@ class Othello(Game):
 
         # Game over
         if self.game_over:
-            win_text = f"Winner: {self.winner}"
+            if self.winner == "-":
+                win_text = "Draw"
+            else:
+                win_text = f"Winner: {self.winner}"
             text = font.render(win_text, True, (255,255,0))
             screen.blit(text, text.get_rect(center=(WIDTH//2, HEIGHT-30)))
 

@@ -87,6 +87,11 @@ NR == 1 {
 		next
 	}
 
+	# Skip draws
+    if (winner == "-" || loser == "-") {
+        next
+    }
+
 	win_key = game SUBSEP winner
 	loss_key = game SUBSEP loser
 
