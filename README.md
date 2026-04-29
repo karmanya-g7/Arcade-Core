@@ -90,7 +90,10 @@ Arcade-Core/
 │   └── img/
 │       └── stats.png     # Generated when required by Matplotlib
 │
+├── requirements.txt      # Constains required python libraries for installation
+│
 └── Report/
+    ├── report.pdf
     ├── report.tex
     └── makefile
 ```
