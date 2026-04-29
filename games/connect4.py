@@ -1,6 +1,7 @@
 from core.game_base import Game
 import numpy as np
 import pygame
+from numpy.lib.stride_tricks import sliding_window_view
 
 RED = (220, 50, 50)
 YELLOW = (240, 220, 70)
@@ -32,41 +33,28 @@ class Connect4(Game):
 
     def check_winner(self):
         player = self.get_player_id()
-        r, c = self.last_move
+        board = (self.board == player).astype(int)
 
-        directions = [
-            (0,1), (1,0), (1,1), (1,-1)
-        ]
+        # Horizontal
+        windows = sliding_window_view(board, (1, 4))
+        if np.any(np.sum(windows, axis=(2, 3)) == 4):
+            return True
 
-        for dr, dc in directions:
-            count = 1
-            cells = [(r, c)]
+        # Vertical
+        windows = sliding_window_view(board, (4, 1))
+        if np.any(np.sum(windows, axis=(2, 3)) == 4):
+            return True
 
-            # forward
-            i = 1
-            while True:
-                nr, nc = r + dr*i, c + dc*i
-                if 0 <= nr < self.rows and 0 <= nc < self.columns and self.board[nr][nc] == player:
-                    cells.append((nr, nc))
-                    count += 1
-                    i += 1
-                else:
-                    break
+        # Diagonal
+        windows = sliding_window_view(board, (4, 4))
+        diag = np.sum(windows * np.eye(4), axis=(2, 3))
+        if np.any(diag == 4):
+            return True
 
-            # backward
-            i = 1
-            while True:
-                nr, nc = r - dr*i, c - dc*i
-                if 0 <= nr < self.rows and 0 <= nc < self.columns and self.board[nr][nc] == player:
-                    cells.append((nr, nc))
-                    count += 1
-                    i += 1
-                else:
-                    break
-
-            if count >= 4:
-                self.winning_cells = cells
-                return True
+        # Anti-diagonal
+        anti = np.sum(windows * np.fliplr(np.eye(4)), axis=(2, 3))
+        if np.any(anti == 4):
+            return True
 
         return False
 
