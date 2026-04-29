@@ -3,14 +3,19 @@ import pygame
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+WIDTH, HEIGHT = 1024, 800
 class TicTacToe(Game):
     def __init__(self, p1, p2):
         super().__init__(p1, p2, 10, 10)
         self.hover_pos = None
         self.winning_cells = []
         self.cell_size = 60
-        self.offset_x = 100
-        self.offset_y = 100
+
+        board_width = self.columns * self.cell_size
+        board_height = self.rows * self.cell_size
+
+        self.offset_x = (WIDTH - board_width) // 2
+        self.offset_y = (HEIGHT - board_height) // 2
 
     def is_valid_move(self, move):
         r, c = move
@@ -64,23 +69,23 @@ class TicTacToe(Game):
         return False
 
     def draw(self, screen):
-        WIDTH, HEIGHT = 800, 800
-        CELL_SIZE = 60
+        board_rect = pygame.Rect(
+            self.offset_x,
+            self.offset_y,
+            self.columns * self.cell_size,
+            self.rows * self.cell_size
+        )
 
-        board_width = self.columns * CELL_SIZE   # 600
-        board_height = self.rows * CELL_SIZE     # 600
-
-        offset_x = (WIDTH - board_width) // 2    # 100
-        offset_y = (HEIGHT - board_height) // 2  # 100
-
-
+        pygame.draw.rect(screen, (0,0,0), board_rect)
+        pygame.draw.rect(screen, (255,255,255), board_rect, 2)
+        
         for r in range(self.rows):
             for c in range(self.columns):
                 rect = pygame.Rect(
-                    offset_x + c*CELL_SIZE,
-                    offset_y + r*CELL_SIZE,
-                    CELL_SIZE,
-                    CELL_SIZE
+                    self.offset_x + c*self.cell_size,
+                    self.offset_y + r*self.cell_size,
+                    self.cell_size,
+                    self.cell_size
                 )
 
                 # highlight winning cells
@@ -110,10 +115,10 @@ class TicTacToe(Game):
 
             if self.board[r][c] == 0:
                 rect = pygame.Rect(
-                    offset_x + c*CELL_SIZE,
-                    offset_y + r*CELL_SIZE,
-                    CELL_SIZE,
-                    CELL_SIZE
+                    self.offset_x + c*self.cell_size,
+                    self.offset_y + r*self.cell_size,
+                    self.cell_size,
+                    self.cell_size
                 )
 
                 if self.get_player_id() == 1:

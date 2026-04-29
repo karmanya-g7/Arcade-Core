@@ -9,8 +9,6 @@ from ui.effects import draw_scanlines, draw_vignette, draw_particles
 
 class Menu:
     def __init__(self, screen=None, player1="Player 1", player2="Player 2"):
-        pygame.init()
-
         try:
             pygame.mixer.init()
             self.audio_available = True
@@ -81,7 +79,7 @@ class Menu:
 
     def _draw_title(self):
         pulse = int(180 + 60 * math.sin(self.tick * 0.05))
-        title_text = "POST GAME" if self.options == ["Replay", "Main Menu", "Quit"] else "ARCADE CORE"
+        title_text = "POST GAME" if "Replay" in self.options else "ARCADE CORE"
         title = self.font_title.render(title_text, True, (0, pulse, 130))
         W = self.screen.get_width()
         self.screen.blit(title, title.get_rect(center=(W // 2, 100)))
@@ -183,7 +181,7 @@ class Menu:
         original_offsets = self.slide_offsets
 
         # override
-        self.options = ["Replay", "Main Menu", "Quit"]
+        self.options = ["Replay", "Main Menu", "View Stats", "Quit"]
         self.selected_index = 0
         self.slide_offsets = [500.0] * len(self.options)
 

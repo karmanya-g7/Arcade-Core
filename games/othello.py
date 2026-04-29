@@ -7,6 +7,8 @@ WHITE = (240, 240, 240)
 EMPTY = (0, 120, 0)
 HIGHLIGHT = (255, 255, 0)
 
+WIDTH, HEIGHT = 1024, 800
+
 class Othello(Game):
     def __init__(self, p1, p2):
         super().__init__(p1, p2, 8, 8)
@@ -23,8 +25,12 @@ class Othello(Game):
         self.hover_pos = None
 
         self.cell_size = 80
-        self.offset_x = (800 - 8 * self.cell_size) // 2
-        self.offset_y = (800 - 8 * self.cell_size) // 2
+
+        board_width = self.columns * self.cell_size
+        board_height = self.rows * self.cell_size
+
+        self.offset_x = (WIDTH - board_width) // 2
+        self.offset_y = (HEIGHT - board_height) // 2
 
     # 8 directions
     directions = [
@@ -142,20 +148,24 @@ class Othello(Game):
     #  DRAW 
 
     def draw(self, screen):
-        WIDTH, HEIGHT = 800, 800
-        CELL = 80
+        board_rect = pygame.Rect(
+            self.offset_x,
+            self.offset_y,
+            self.columns * self.cell_size,
+            self.rows * self.cell_size
+        )
 
-        offset_x = (WIDTH - self.columns * CELL) // 2
-        offset_y = (HEIGHT - self.rows * CELL) // 2
+        pygame.draw.rect(screen, EMPTY, board_rect)
+        pygame.draw.rect(screen, (255,255,255), board_rect, 2)
 
         # Board
         for r in range(self.rows):
             for c in range(self.columns):
                 rect = pygame.Rect(
-                    offset_x + c*CELL,
-                    offset_y + r*CELL,
-                    CELL,
-                    CELL
+                    self.offset_x + c*self.cell_size,
+                    self.offset_y + r*self.cell_size,
+                    self.cell_size,
+                    self.cell_size
                 )
 
                 pygame.draw.rect(screen, EMPTY, rect)
@@ -171,10 +181,10 @@ class Othello(Game):
         # Highlight valid moves
         for r, c in self.valid_moves:
             rect = pygame.Rect(
-                offset_x + c*CELL,
-                offset_y + r*CELL,
-                CELL,
-                CELL
+                self.offset_x + c*self.cell_size,
+                self.offset_y + r*self.cell_size,
+                self.cell_size,
+                self.cell_size
             )
             pygame.draw.circle(screen, HIGHLIGHT, rect.center, 8)
 
@@ -205,21 +215,21 @@ class Othello(Game):
 
             if (r, c) in self.valid_moves:
                 rect = pygame.Rect(
-                    offset_x + c*CELL,
-                    offset_y + r*CELL,
-                    CELL,
-                    CELL
+                    self.offset_x + c*self.cell_size,
+                    self.offset_y + r*self.cell_size,
+                    self.cell_size,
+                    self.cell_size
                 )
 
                 # Create transparent surface
-                preview = pygame.Surface((CELL, CELL), pygame.SRCALPHA)
+                preview = pygame.Surface((self.cell_size, self.cell_size), pygame.SRCALPHA)
 
                 if self.get_player_id() == 1:
                     color = (30, 30, 30, 150)  
                 else:
                     color = (240, 240, 240, 150) 
 
-                pygame.draw.circle(preview, color, (CELL//2, CELL//2), 30)
+                pygame.draw.circle(preview, color, (self.cell_size//2, self.cell_size//2), 30)
 
                 screen.blit(preview, (rect.x, rect.y))
                 

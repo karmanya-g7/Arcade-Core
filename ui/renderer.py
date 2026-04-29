@@ -1,15 +1,11 @@
 import pygame
 import sys
-
+from ui.effects import *
 class Renderer:
-    def __init__(self, width=800, height=800, title="Game Hub"):
+    def __init__(self, screen):
         pygame.init()
 
-        self.width = width
-        self.height = height
-
-        self.screen = pygame.display.set_mode((width, height))
-        pygame.display.set_caption(title)
+        self.screen = screen
 
         self.clock = pygame.time.Clock()
 
@@ -42,8 +38,16 @@ class Renderer:
         return events_list
 
     def draw(self, game):
-        self.screen.fill((18, 18, 18))
+        self.screen.fill((8, 8, 18))
 
+        # draw background effects
+        if hasattr(game, "particles"):
+            draw_particles(self.screen, game.particles)
+
+        draw_scanlines(self.screen)
+        draw_vignette(self.screen)
+
+        # now draw game on top
         game.draw(self.screen)
 
         pygame.display.update()

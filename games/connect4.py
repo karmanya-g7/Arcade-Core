@@ -7,14 +7,18 @@ RED = (220, 50, 50)
 YELLOW = (240, 220, 70)
 EMPTY = (0, 0, 0)
 BOARD = (30, 60, 200)
-
+WIDTH, HEIGHT = 1024, 800
 class Connect4(Game):
     def __init__(self, p1, p2):
         super().__init__(p1, p2, 6, 7)  # standard board
         self.winning_cells = []
         self.hover_col = None
         self.cell_size = 80
-        self.offset_x = (800 - self.columns * self.cell_size) // 2
+        board_width = self.columns * self.cell_size
+        board_height = self.rows * self.cell_size
+
+        self.offset_x = (WIDTH - board_width) // 2
+        self.offset_y = (HEIGHT - board_height) // 2
 
     def is_valid_move(self, move):
         col = move
@@ -59,23 +63,23 @@ class Connect4(Game):
         return False
 
     def draw(self, screen):
-        WIDTH, HEIGHT = 800, 800
-        CELL_SIZE = 80
+        board_rect = pygame.Rect(
+            self.offset_x,
+            self.offset_y,
+            self.columns * self.cell_size,
+            self.rows * self.cell_size
+        )
 
-        board_width = self.columns * CELL_SIZE
-        board_height = self.rows * CELL_SIZE
-
-        offset_x = (WIDTH - board_width) // 2
-        offset_y = (HEIGHT - board_height) // 2
-
+        pygame.draw.rect(screen, BOARD, board_rect)
+        pygame.draw.rect(screen, (255,255,255), board_rect, 2)
         # Draw board
         for r in range(self.rows):
             for c in range(self.columns):
                 rect = pygame.Rect(
-                    offset_x + c*CELL_SIZE,
-                    offset_y + r*CELL_SIZE,
-                    CELL_SIZE,
-                    CELL_SIZE
+                    self.offset_x + c*self.cell_size,
+                    self.offset_y + r*self.cell_size,
+                    self.cell_size,
+                    self.cell_size
                 )
 
                 pygame.draw.rect(screen, BOARD, rect)
@@ -102,8 +106,8 @@ class Connect4(Game):
 
         # Hover preview
         if self.hover_col is not None:
-            x = offset_x + self.hover_col * CELL_SIZE + CELL_SIZE//2
-            y = offset_y - 40
+            x = self.offset_x + self.hover_col * self.cell_size + self.cell_size//2
+            y = self.offset_y - 40
 
             color = (255,0,0) if self.get_player_id() == 1 else (255,255,0)
             pygame.draw.circle(screen, color, (x,y), 30)

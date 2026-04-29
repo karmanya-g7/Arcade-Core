@@ -16,12 +16,18 @@ CAN_RING=(255,200,50)
 DOT_COLOR=(200,200,200)
 SHADOW=(0,0,0)
 
+WIDTH, HEIGHT = 1024, 800
+
 class Checkers(Game):
     def __init__(self,p1,p2):
         super().__init__(p1,p2,8,8)
         self.cell_size=80
-        self.offset_x=(800-8*self.cell_size)//2
-        self.offset_y=(800-8*self.cell_size)//2
+        board_width = self.columns * self.cell_size
+        board_height = self.rows * self.cell_size
+
+        self.offset_x = (WIDTH - board_width) // 2
+        self.offset_y = (HEIGHT - board_height) // 2
+
         self.selected=None
         self.valid_moves={}
         self.must_capture=False
@@ -132,7 +138,16 @@ class Checkers(Game):
         return False
 
     def draw(self,screen):
-        screen.fill(BOARD_BDR)
+        board_rect = pygame.Rect(
+            self.offset_x,
+            self.offset_y,
+            self.columns * self.cell_size,
+            self.rows * self.cell_size
+        )
+
+        pygame.draw.rect(screen, BOARD_BDR, board_rect)
+        pygame.draw.rect(screen, (255,255,255), board_rect, 2)
+
         player=self.get_player_id()
         all_moves,_=self.get_all_moves(player)
 

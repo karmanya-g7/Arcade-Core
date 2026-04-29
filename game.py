@@ -1,3 +1,5 @@
+import pygame
+
 from ui.menu import Menu
 from ui.renderer import Renderer
 from games.tictactoe import TicTacToe
@@ -13,7 +15,11 @@ import sys
 player1 = sys.argv[1]
 player2 = sys.argv[2]
 
-renderer = Renderer()
+pygame.init()
+screen = pygame.display.set_mode((1024, 800))
+pygame.display.set_caption("Arcade Core")
+
+renderer = Renderer(screen)
 
 games = {
     "Tic Tac Toe": TicTacToe,
@@ -83,7 +89,7 @@ def run_game(game, renderer):
             return game
 
 while True:
-    menu = Menu()
+    menu = Menu(screen, player1, player2)
     menu.draw()
     choice = menu.get_choice()  
 
