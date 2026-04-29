@@ -26,7 +26,7 @@ class Menu:
         pygame.display.set_caption("Arcade Core")
 
         self.selected_index = 0
-        self.options = ["Tic Tac Toe", "Othello", "Connect Four", "Exit"]
+        self.options = ["Tic Tac Toe", "Othello", "Connect Four", "Checkers", "Exit"]
         self.option_rects = []
 
         # Palette

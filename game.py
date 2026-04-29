@@ -3,6 +3,7 @@ from ui.renderer import Renderer
 from games.tictactoe import TicTacToe
 from games.connect4 import Connect4
 from games.othello import Othello
+from games.checkers import Checkers
 import subprocess
 import matplotlib.pyplot as plt
 import csv
@@ -14,7 +15,12 @@ player2 = sys.argv[2]
 
 renderer = Renderer()
 
-games = {"Tic Tac Toe": TicTacToe, "Connect Four": Connect4, "Othello": Othello}
+games = {
+    "Tic Tac Toe": TicTacToe,
+    "Connect Four": Connect4,
+    "Othello": Othello,
+    "Checkers": Checkers
+}
 
 def show_stats():
     try:
