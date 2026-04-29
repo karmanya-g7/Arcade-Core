@@ -24,7 +24,18 @@ STATS_PATH = PROJECT_ROOT / "assets" / "img" / "stats.png"
 def normalize_game_name(name):
     if name is None:
         return None
-    return "".join(name.split()).lower()
+
+    name = name.lower().replace(" ", "")
+
+    # normalize variants
+    # This added cuz Class name is different from display name
+    if name in ["connectfour", "connect4"]:
+        return "connect4"
+
+    if name in ["tictactoe", "tic-tac-toe"]:
+        return "tictactoe"
+
+    return name
  
 # Was trying to use "seaborn-darkgrid" but realized that this will run on a 
 # barebones linux system so need a fallback
