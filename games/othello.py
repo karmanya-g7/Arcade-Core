@@ -137,7 +137,11 @@ class Othello(Game):
 
         if self.check_winner():
             self.game_over = True
-            return f"{self.winner} wins!"
+
+            if self.winner == "-":
+                return "Draw!"
+            else:
+                return f"{self.winner} wins!"
 
         if self.check_draw():
             self.game_over = True
