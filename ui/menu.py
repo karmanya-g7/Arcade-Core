@@ -176,9 +176,10 @@ class Menu:
     # Post game options
     def post_game_options(self):
         # backup
-        original_options = self.options
+        # [:] for deep copy
+        original_options = self.options[:]
         original_index = self.selected_index
-        original_offsets = self.slide_offsets
+        original_offsets = self.slide_offsets[:]
 
         # override
         self.options = ["Replay", "Main Menu", "View Stats", "Quit"]
