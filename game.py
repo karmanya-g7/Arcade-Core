@@ -474,14 +474,19 @@ while True:
         game = games[choice](player1, player2)
         run_game(game, renderer)
 
-        action = menu.post_game_options()
+        # Post game loop
+        while True:
+            action = menu.post_game_options()
 
-        if action == "Replay":
-            continue
-        elif action == "Main Menu":
+            if action == "Replay":
+                break
+            elif action == "Main Menu":
+                break
+            elif action == "View Stats":   
+                show_stats_screen(renderer, choice)
+                continue
+            elif action == "Quit":
+                renderer.quit()
+        
+        if action == "Main Menu":
             break
-        elif action == "View Stats":   
-            show_stats_screen(renderer, choice)
-            continue
-        elif action == "Quit":
-            renderer.quit()
